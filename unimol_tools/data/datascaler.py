@@ -78,7 +78,7 @@ class TargetScaler(object):
         Fits the scaler to the target values and optionally saves the scaler to disk.
 
         :param target: (array-like) The target values to fit the scaler.
-        :param dump_dir: (str) Directory where the fitted scaler will be saved.
+        :param dump_dir: (str or None) Directory to save the scaler, or None to keep it in memory.
         """
         if self.task in ['classification', 'multiclass', 'multilabel_classification']:
             return
@@ -117,6 +117,8 @@ class TargetScaler(object):
                         self.scaler_choose(self.ss_method, target[:, i : i + 1])
                     )
                     self.scaler[-1].fit(target[:, i : i + 1])
+        if dump_dir is None:
+            return
         try:
             os.remove(os.path.join(dump_dir, 'target_scaler.ss'))
         except:

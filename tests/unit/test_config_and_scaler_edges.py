@@ -50,6 +50,27 @@ def test_none_scaler_is_noop_and_does_not_dump(tmp_path):
     assert not (tmp_path / "target_scaler.ss").exists()
 
 
+@pytest.mark.parametrize(
+    ("task", "target"),
+    [
+        ("regression", [[1.0], [3.0]]),
+        ("multilabel_regression", [[1.0, 20.0], [3.0, 10.0]]),
+    ],
+)
+def test_target_scaler_fits_in_memory(task, target, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    target = np.array(target)
+    scaler = TargetScaler("standard", task)
+
+    scaler.fit(target, dump_dir=None)
+    scaled = scaler.transform(target)
+
+    assert np.allclose(scaled.mean(axis=0), 0)
+    assert np.allclose(scaled.std(axis=0), 1)
+    assert np.allclose(scaler.inverse_transform(scaled), target)
+    assert not (tmp_path / "target_scaler.ss").exists()
+
+
 def test_target_scaler_loads_existing_scaler(tmp_path):
     target = np.array([[1.0], [2.0], [3.0]])
     scaler = TargetScaler("standard", "regression")
